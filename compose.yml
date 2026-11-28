@@ -12,8 +12,7 @@ services:
         limits:
           memory: 42M
   spacetimedb-importer:
-    build:
-      context: services/superhero-importer
+    build: services/superhero-importer
     ports:
       - "8080:3000"
     environment:
@@ -28,10 +27,7 @@ services:
         limits:
           memory: 24M
   spacetime-modules:
-    build:
-      context: spacetime-modules
-      args:
-        SPACETIME_VERSION: ${SPACETIME_VERSION:-2.16.3}
+    build: spacetime-modules
     command:
       - sh
       - -c
@@ -49,8 +45,7 @@ services:
           memory: 128M
 
   spacetimedb-client:
-    build:
-      context: services/superhero-client
+    build: services/superhero-client
     ports:
       - "8000:8000"
     depends_on:
