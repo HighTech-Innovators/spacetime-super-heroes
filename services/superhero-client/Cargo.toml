@@ -29,4 +29,4 @@ path = "src/bin/main_bench.rs"
 
 [[bin]]
 name = "superhero-local"
-path = "src/bin/main_local_rate.rs"
+path = "src/bin/main_rate.rs"

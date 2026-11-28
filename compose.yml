@@ -28,7 +28,10 @@ services:
         limits:
           memory: 24M
   spacetime-modules:
-    build: spacetime-modules
+    build:
+      context: spacetime-modules
+      args:
+        SPACETIME_VERSION: ${SPACETIME_VERSION:-2.16.3}
     command:
       - sh
       - -c
@@ -62,7 +65,7 @@ services:
         limits:
           memory: 350M
   spacetimedb:
-    image: clockworklabs/spacetime:v2.15.0
+    image: clockworklabs/spacetime:v${SPACETIME_VERSION:-2.16.3}
     command: start
     environment:
       RUST_LOG: warn
