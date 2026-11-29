@@ -129,7 +129,6 @@ impl Drop for SpacetimeConnectionInstance {
                 self.instance_number, error
             );
         } else {
-            info!("Instance {} disconnected", self.instance_number);
         }
     }
 }

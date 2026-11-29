@@ -10,4 +10,4 @@ spacetime generate --lang rust --out-dir ./services/superhero-importer/src/gener
 
 # Only makes sense if the server is running
 spacetime build --module-path spacetime-modules/superhero-server
-spacetime publish --module-path spacetime-modules/superhero-server --server local
+spacetime publish --module-path spacetime-modules/superhero-server --server local superhero-server
