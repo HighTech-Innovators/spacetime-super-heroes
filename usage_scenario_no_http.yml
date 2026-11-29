@@ -74,15 +74,3 @@ flow:
         log-stdout: true
         read-notes-stdout: true
         read-sci-stdout: true
-      - type: console
-        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 1000
-        note: Starting local load bench for 30s, 1000 RPS
-        log-stdout: true
-        read-notes-stdout: true
-        read-sci-stdout: true
-      - type: console
-        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 2000
-        note: Starting local load bench for 30s, 2000 RPS
-        log-stdout: true
-        read-notes-stdout: true
-        read-sci-stdout: true
