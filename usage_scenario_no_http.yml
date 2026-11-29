@@ -9,8 +9,80 @@ flow:
     container: spacetimedb-client
     commands:
       - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 1
+        note: Starting local load bench for 30s, 1 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 10
+        note: Starting local load bench for 30s, 10 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 50
+        note: Starting local load bench for 30s, 50 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 75
+        note: Starting local load bench for 30s, 75 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 100
+        note: Starting local load bench for 30s, 100 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 200
+        note: Starting local load bench for 30s, 200 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 300
+        note: Starting local load bench for 30s, 300 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 400
+        note: Starting local load bench for 30s, 400 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 500
+        note: Starting local load bench for 30s, 500 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 600
+        note: Starting local load bench for 30s, 600 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 800
+        note: Starting local load bench for 30s, 800 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+      - type: console
         command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 1000
-        note: Starting local load bench for 10s
+        note: Starting local load bench for 30s, 1000 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --rate 2000
+        note: Starting local load bench for 30s, 2000 RPS
         log-stdout: true
         read-notes-stdout: true
         read-sci-stdout: true
