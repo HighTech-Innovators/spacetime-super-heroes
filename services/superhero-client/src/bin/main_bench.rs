@@ -25,7 +25,7 @@ impl BenchSuite for SuperheroBench {
 
     async fn state(&self, worker_index: u32) -> anyhow::Result<Self::WorkerState> {
         info!("Creating connection for benchmark worker {}", worker_index);
-        Ok(SpacetimeConnectionInstance::new(&self.db_name, &self.db_url).await)
+        Ok(SpacetimeConnectionInstance::new(&self.db_name, &self.db_url).await?)
     }
 
     async fn teardown(self, state: Self::WorkerState, _info: IterInfo) -> anyhow::Result<()> {

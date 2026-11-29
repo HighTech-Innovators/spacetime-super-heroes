@@ -14,7 +14,9 @@ impl Manager for InstancePool {
     type Error = String;
 
     async fn create(&self) -> Result<Self::Type, Self::Error> {
-        let instance = SpacetimeConnectionInstance::new(&self.db_name, &self.db_url).await;
+        let instance = SpacetimeConnectionInstance::new(&self.db_name, &self.db_url)
+            .await
+            .map_err(|error| error.to_string())?;
         info!("Created connection instance {}", instance.instance_number);
         Ok(instance)
     }

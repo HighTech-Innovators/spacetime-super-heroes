@@ -22,9 +22,9 @@ pub struct SpacetimeConnectionInstance {
 }
 
 impl SpacetimeConnectionInstance {
-    pub async fn new(db_name: &str, db_url: &str) -> Self {
+    pub async fn new(db_name: &str, db_url: &str) -> Result<Self, spacetimedb_sdk::Error> {
         let instance_number = NEXT_INSTANCE_NUMBER.fetch_add(1, Ordering::Relaxed);
-        let connection = Self::connect_to_client(db_name, db_url, instance_number).unwrap();
+        let connection = Self::connect_to_client(db_name, db_url, instance_number)?;
 
         let connection = Arc::new(connection);
         let runtime_connection = Arc::clone(&connection);
@@ -45,7 +45,7 @@ impl SpacetimeConnectionInstance {
         };
         info!("Instance {} created", instance_number);
         info!("Instance {} job started", instance_number);
-        instance
+        Ok(instance)
     }
 
     pub async fn noop(&self) -> anyhow::Result<u64> {
@@ -98,6 +98,7 @@ impl SpacetimeConnectionInstance {
         if let Some(runtime_task) = self.runtime_task.take() {
             let _ = runtime_task.await;
         }
+        info!("Instance {} disconnected", self.instance_number);
     }
 
     fn connect_to_client(
