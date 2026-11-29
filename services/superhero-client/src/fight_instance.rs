@@ -1,7 +1,12 @@
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{
+    Arc,
+    atomic::{AtomicU32, Ordering},
+};
+
+use tokio::task::JoinHandle;
 
 use log::info;
-use spacetimedb_sdk::error::InternalError;
+use spacetimedb_sdk::{DbContext, error::InternalError};
 
 static NEXT_INSTANCE_NUMBER: AtomicU32 = AtomicU32::new(1);
 
@@ -11,20 +16,33 @@ use crate::generated::{
 
 pub struct SpacetimeConnectionInstance {
     pub(crate) instance_number: u32,
-    pub(crate) connection: &'static DbConnection,
+    pub(crate) connection: Arc<DbConnection>,
+    runtime_task: Option<JoinHandle<()>>,
+    disconnected: bool,
 }
 
 impl SpacetimeConnectionInstance {
     pub async fn new(db_name: &str, db_url: &str) -> Self {
         let instance_number = NEXT_INSTANCE_NUMBER.fetch_add(1, Ordering::Relaxed);
-        let connection = Self::connect_to_client(&db_name, &db_url, instance_number).unwrap();
+        let connection = Self::connect_to_client(db_name, db_url, instance_number).unwrap();
 
-        let connection = Box::leak(Box::new(connection));
+        let connection = Arc::new(connection);
+        let runtime_connection = Arc::clone(&connection);
+        let instance_number_for_runtime = instance_number;
+        let runtime_task = tokio::spawn(async move {
+            if let Err(error) = runtime_connection.run_async().await {
+                info!(
+                    "Instance {} SpacetimeDB connection stopped: {:?}",
+                    instance_number_for_runtime, error
+                );
+            }
+        });
         let instance = Self {
             instance_number,
             connection,
+            runtime_task: Some(runtime_task),
+            disconnected: false,
         };
-        tokio::spawn(connection.run_async());
         info!("Instance {} created", instance_number);
         info!("Instance {} job started", instance_number);
         instance
@@ -74,6 +92,14 @@ impl SpacetimeConnectionInstance {
         Ok(cleared)
     }
 
+    pub async fn shutdown(mut self) {
+        self.disconnected = true;
+        let _ = self.connection.disconnect();
+        if let Some(runtime_task) = self.runtime_task.take() {
+            let _ = runtime_task.await;
+        }
+    }
+
     fn connect_to_client(
         db_name: &str,
         db_url: &str,
@@ -88,5 +114,21 @@ impl SpacetimeConnectionInstance {
             .with_database_name(db_name)
             .with_confirmed_reads(false)
             .build()
+    }
+}
+
+impl Drop for SpacetimeConnectionInstance {
+    fn drop(&mut self) {
+        if self.disconnected {
+            return;
+        }
+        if let Err(error) = self.connection.disconnect() {
+            info!(
+                "Instance {} connection already disconnected: {:?}",
+                self.instance_number, error
+            );
+        } else {
+            info!("Instance {} disconnected", self.instance_number);
+        }
     }
 }

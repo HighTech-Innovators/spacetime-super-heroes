@@ -28,6 +28,11 @@ impl BenchSuite for SuperheroBench {
         Ok(SpacetimeConnectionInstance::new(&self.db_name, &self.db_url).await)
     }
 
+    async fn teardown(self, state: Self::WorkerState, _info: IterInfo) -> anyhow::Result<()> {
+        state.shutdown().await;
+        Ok(())
+    }
+
     async fn bench(
         &mut self,
         state: &mut Self::WorkerState,

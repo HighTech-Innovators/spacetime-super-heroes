@@ -8,6 +8,7 @@ use axum::{
 use deadpool::managed::Pool;
 use log::info;
 use superhero_client::{pool::InstancePool, types::ClientFightResult};
+use tokio::signal::unix::{SignalKind, signal};
 
 const DB_NAME: &str = "superhero-server";
 
@@ -31,9 +32,8 @@ async fn main() {
         db_name: spacetime_db,
         db_url: spacetime_db_url,
     };
-    let state = AppState {
-        pool: Pool::builder(instance_pool).max_size(20).build().unwrap(),
-    };
+    let pool: Pool<InstancePool> = Pool::builder(instance_pool).max_size(20).build().unwrap();
+    let state = AppState { pool: pool.clone() };
     let app = Router::new()
         .route("/random_fight", post(perform_fight))
         .route("/fights", delete(clear_fights))
@@ -42,7 +42,39 @@ async fn main() {
         .with_state(state);
     info!("Setup complete, service http");
     let listener = tokio::net::TcpListener::bind("0.0.0.0:8000").await.unwrap();
-    axum::serve(listener, app).await.unwrap();
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown_signal())
+        .await
+        .unwrap();
+
+    shutdown_pool(pool).await;
+}
+
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        tokio::signal::ctrl_c()
+            .await
+            .expect("failed to install Ctrl+C handler");
+    };
+    let terminate = async {
+        signal(SignalKind::terminate())
+            .expect("failed to install SIGTERM handler")
+            .recv()
+            .await;
+    };
+    tokio::select! {
+        _ = ctrl_c => info!("Received Ctrl+C, shutting down"),
+        _ = terminate => info!("Received SIGTERM, shutting down"),
+    }
+}
+
+async fn shutdown_pool(pool: Pool<InstancePool>) {
+    let instances = pool.retain(|_, _| false).removed;
+    pool.close();
+    for instance in instances {
+        instance.shutdown().await;
+    }
+    info!("SpacetimeDB connection pool shut down");
 }
 
 async fn benchmark_ping() -> &'static str {
@@ -53,16 +85,16 @@ async fn benchmark_ping() -> &'static str {
 async fn perform_fight(State(state): State<AppState>) -> Json<ClientFightResult> {
     let instance = state.pool.get().await.unwrap();
     let result = instance.perform_fight().await.unwrap();
-    let response = Json(result.into());
-    response
+
+    Json(result.into())
 }
 
 #[axum::debug_handler]
 async fn benchmark_noop(State(state): State<AppState>) -> Json<u64> {
     let instance = state.pool.get().await.unwrap();
     let result = instance.noop().await.unwrap();
-    let response = Json(result);
-    response
+
+    Json(result)
 }
 
 #[axum::debug_handler]

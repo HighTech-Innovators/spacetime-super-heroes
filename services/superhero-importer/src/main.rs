@@ -93,6 +93,9 @@ async fn main() -> anyhow::Result<()> {
     import_locations(db)
         .await
         .map_err(|_| anyhow::anyhow!("Error importing"))?;
+
+    db.disconnect()
+        .map_err(|_| anyhow::anyhow!("Error disconnecting"))?;
     if keep_alive {
         info!("IMPORTER_KEEP_ALIVE=true; keeping importer connection alive");
         loop {
@@ -100,8 +103,7 @@ async fn main() -> anyhow::Result<()> {
         }
     }
 
-    db.disconnect()
-        .map_err(|_| anyhow::anyhow!("Error disconnecting"))
+    Ok(())
 }
 
 async fn import_heroes(db: &DbConnection) -> anyhow::Result<()> {

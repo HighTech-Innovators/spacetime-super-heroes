@@ -116,6 +116,12 @@ async fn main() -> Result<()> {
         final_pool_size
     );
 
+    let instances = pool.retain(|_, _| false).removed;
+    pool.close();
+    for instance in instances {
+        instance.shutdown().await;
+    }
+
     if failed > 0 {
         bail!("rate run failed: {} requests failed", failed);
     }
