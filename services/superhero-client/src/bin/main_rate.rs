@@ -6,10 +6,11 @@ use deadpool::managed::Pool;
 use log::info;
 use superhero_client::pool::InstancePool;
 use tokio::task::JoinSet;
-use tokio::time::{Instant, sleep_until};
+use tokio::time::{Instant, sleep_until, timeout};
 
 const DB_NAME: &str = "superhero-server";
 const DEFAULT_CATCH_UP_GRACE_MILLIS: u64 = 1_000;
+const DEFAULT_TIMEOUT_SECS: u64 = 60;
 
 #[derive(Parser, Debug)]
 #[command(about = "Run random fights at a configured request rate")]
@@ -28,6 +29,8 @@ struct RateBench {
     iterations: Option<u64>,
     #[arg(long, default_value_t = DEFAULT_CATCH_UP_GRACE_MILLIS)]
     catch_up_grace_millis: u64,
+    #[arg(long, default_value_t = DEFAULT_TIMEOUT_SECS)]
+    timeout_secs: u64,
 }
 
 #[tokio::main]
@@ -37,6 +40,18 @@ async fn main() -> Result<()> {
         .init();
 
     let options = RateBench::parse();
+    if options.timeout_secs == 0 {
+        bail!("--timeout-secs must be greater than zero");
+    }
+
+    let timeout_secs = options.timeout_secs;
+    match timeout(Duration::from_secs(timeout_secs), run(options)).await {
+        Ok(result) => result,
+        Err(_) => bail!("rate run exceeded the {} second timeout", timeout_secs),
+    }
+}
+
+async fn run(options: RateBench) -> Result<()> {
     if options.rate == 0 {
         bail!("--rate must be greater than zero");
     }
@@ -115,6 +130,14 @@ async fn main() -> Result<()> {
         achieved_rate,
         final_pool_size
     );
+
+    let instance = pool
+        .get()
+        .await
+        .map_err(|error| anyhow::anyhow!("Could not get pool instance for cleanup: {error}"))?;
+    let cleared = instance.clear_fights().await?;
+    info!("Cleared {} fights after rate run", cleared);
+    drop(instance);
 
     let instances = pool.retain(|_, _| false).removed;
     pool.close();
