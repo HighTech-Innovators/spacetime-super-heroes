@@ -131,3 +131,21 @@ flow:
         log-stdout: true
         read-notes-stdout: true
         read-sci-stdout: true
+  - name: SpacetimeLocal 2500
+    container: spacetimedb-client
+    commands:
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --timeout-secs 60 --rate 2500
+        note: Starting local load bench for 30s, 2500 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true
+  - name: SpacetimeLocal 3000
+    container: spacetimedb-client
+    commands:
+      - type: console
+        command: /app/target/release/superhero-local --duration-secs 30 --catch-up-grace-millis 500 --db-url http://spacetimedb:3000 --timeout-secs 60 --rate 3000
+        note: Starting local load bench for 30s, 3000 RPS
+        log-stdout: true
+        read-notes-stdout: true
+        read-sci-stdout: true        
