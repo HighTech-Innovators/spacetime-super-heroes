@@ -5,7 +5,7 @@ description: Superheroes (Rust) k6 load testing scenario )
 compose-file: !include compose.yml
 ignore-unsupported-compose: true
 services:
-    k6:
+  k6:
     build: k6-image
     environment:
       K6_HOST: http://spacetimedb-client:8000
@@ -89,4 +89,3 @@ flow:
         log-stdout: true
         read-notes-stdout: true
         read-sci-stdout: true
-
